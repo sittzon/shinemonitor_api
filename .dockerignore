@@ -1,0 +1,26 @@
+# Secrets: mounted at runtime by docker-compose, never baked into the image
+src/config.py
+token
+.env
+.env.*
+
+# Not needed in the image
+.git
+.gitignore
+.claude
+CLAUDE.md
+.vscode
+.venv
+**/__pycache__
+**/.DS_Store
+Properties
+bin
+obj
+_config.yml
+README.md
+docker-compose.yml
+Dockerfile
+.dockerignore
+energy_*.txt
+data
+cache.db
