@@ -12,3 +12,4 @@ docker-compose.yml
 .venv/*
 cache.db
 .DS_Store
+data/

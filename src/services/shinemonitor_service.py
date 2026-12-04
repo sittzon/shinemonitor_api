@@ -74,8 +74,21 @@ def buildRequestUrl(action: Action, salt, secret, token, devcode, plantId, pn, s
   requrl= baseURL + '?sign='+ sign + '&salt=' + str(salt) + '&token=' + token + action_params
   return requrl
 
+# ShineMonitor error codes meaning the token is no longer accepted (ERR_NO_AUTH).
+# The server can end a session before its expiry time, e.g. when the same
+# account logs in elsewhere, so the token's own expiry date can't be trusted.
+AUTH_ERRORS = {10}
+
 def make_request(action: Action, date=None):
-  token, secret = getToken()
+  json_data, errcode = send_request(action, date, getToken())
+  if errcode in AUTH_ERRORS:
+    if config.debug == 1:
+      print("Token rejected, logging in again")
+    json_data, errcode = send_request(action, date, getToken(force_login=True))
+  return json_data, errcode
+
+def send_request(action: Action, date, credentials):
+  token, secret = credentials
   salt_val = salt()
   requrl = buildRequestUrl(action, str(salt_val), secret, token, config.devcode, config.plantId, config.pn, config.sn, date)
   if config.debug == 1:
@@ -98,9 +111,11 @@ def make_request(action: Action, date=None):
 baseURL = 'http://web.shinemonitor.com/public/'
 
 #Use token if exists
-def getToken():
+def getToken(force_login=False):
   token, secret, expire = '','',''
   try:
+    if force_login:
+      raise Exception("Login forced")
     f = open("token", "r")
     if config.debug == 1:
       print("Using tokenfile credentials")
